@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>Mama's TV Guide</title>
 <style>
-:root{--ink:#172c29;--muted:#48625d;--forest:#153c34;--green:#265b4c;--paper:#f7f7ef;--line:#d4e0d8;--white:#fff;--warm:#f4e6b9;--max:1040px}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}header{background:var(--forest);color:white;padding:34px 22px 30px}header>div,main{max-width:var(--max);margin:auto}h1{margin:0;font-size:clamp(2rem,7vw,3.6rem);font-weight:750;letter-spacing:.025em;line-height:1.2}header p{margin:8px 0 0;font-size:1.1rem;color:#e1f0e7}main{padding:24px 22px 52px}h2{font-size:1.35rem;margin:0 0 8px}h3{font-size:1.12rem;margin:0}p{margin:0 0 12px}a{color:#205744;text-underline-offset:.18em}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input[type=search]{min-height:46px;border:1px solid #819b91;border-radius:8px;background:var(--white);padding:8px 13px}button:hover{background:#e4efe7}button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover{background:var(--forest)}:focus-visible{outline:3px solid #a3421e;outline-offset:3px}.controls{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.control-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}.control-grid label{display:grid;gap:5px;min-width:0;font-weight:650}.control-grid input,.control-grid select{width:100%;font-weight:400}.en{font-size:.85em;font-weight:400;color:var(--muted)}header .en{color:#e1f0e7}header .date-range{font-size:.95rem;margin-top:12px;color:#f4e6b9}.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:8px;margin:12px 0}.chip{text-align:left;line-height:1.3;padding:8px 11px;min-height:55px}.chip span{display:block}.chip[aria-pressed=true]{background:#e3efe6;border-color:#427662;box-shadow:inset 0 0 0 1px #427662}.chip[aria-pressed=false]{background:white}.chip .en{margin-top:3px}.buttons{display:flex;gap:8px;flex-wrap:wrap}.quick-actions{margin-top:12px;align-items:center}.share-link{display:grid;gap:5px;margin-top:8px}.share-link input{width:100%;min-height:44px;padding:8px;border:1px solid #819b91;border-radius:8px}.share-message:empty{display:none}.listing-languages{margin:10px 0 0;padding:0;border:0}.listing-languages legend{padding:0;font-size:.9rem;font-weight:650}.listing-languages .check-filter{padding-inline:0 12px}.check-filter{min-height:46px;display:inline-flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer}.check-filter input{width:20px;height:20px;margin:0;accent-color:var(--green)}.details-button{display:block;margin-top:5px;font-size:.9rem;color:#205744}.show-details{color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(560px,calc(100% - 28px));max-height:85vh;max-height:85dvh;overflow:auto;overflow-wrap:anywhere}.show-details::backdrop{background:#172c29a8}.show-details h2{margin:0 0 6px}.show-details-description{margin:14px 0;white-space:pre-line}.show-details .buttons{justify-content:space-between;align-items:center}body:has(.show-details[open]){overflow:hidden}.genre{display:inline-block;background:#e6efe8;color:#265145;border-radius:5px;padding:1px 6px;margin:4px 5px 0 0;font-size:.78rem}details.filters{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:650;padding:6px 0}.status{margin:15px 0 0;background:#e6efe8;border-radius:9px;padding:11px 13px}.status.warn{background:var(--warm)}.date-group{margin:20px 0 0}.date-group>h2{padding-bottom:6px}.list{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden}.row{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(150px,22%);gap:16px;align-items:center;padding:13px 15px}.row+.row{border-top:1px solid var(--line)}.time{font-weight:700;font-variant-numeric:tabular-nums}.end{display:block;color:var(--muted);font-size:.8rem;font-weight:400}.subtitle{display:block;margin-top:2px}.channel{font-weight:650}.channel .en{display:block}.live{display:inline-block;color:#69401e;background:#f8ebcb;border-radius:5px;padding:1px 5px;margin-top:3px;font-size:.78rem}.empty{margin-top:18px;padding:20px 14px;background:white;border:1px solid var(--line);border-radius:10px}.result-count{margin:16px 0 0;color:var(--muted)}#more{display:block;margin:14px auto 0}.sources,.update{margin-top:15px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}.coverage{list-style:none;padding:0;margin:8px 0}.coverage li{padding:7px 0;border-top:1px solid var(--line)}.coverage .en{display:block}.tech{padding:5px 0 12px}.tech code{overflow-wrap:anywhere}#message{white-space:pre-wrap;margin:10px 0 0}footer{padding-top:16px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:660px){.control-grid{grid-template-columns:1fr 1fr}.control-grid label:first-child{grid-column:1/-1}.row{grid-template-columns:85px minmax(0,1fr);gap:5px 11px}.channel{grid-column:2}.channel .en{display:inline;margin-left:5px}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-inline:13px}.controls{padding:14px}header{padding:22px 14px}header p{font-size:1rem}.row .channel a{display:inline-block;padding-block:6px}.row{padding-inline:11px}}
+:root{--ink:#172c29;--muted:#48625d;--forest:#153c34;--green:#265b4c;--paper:#f7f7ef;--line:#d4e0d8;--white:#fff;--warm:#f4e6b9;--max:1040px}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}header{background:var(--forest);color:white;padding:34px 22px 30px}header>div,main{max-width:var(--max);margin:auto}h1{margin:0;font-size:clamp(2rem,7vw,3.6rem);font-weight:750;letter-spacing:.025em;line-height:1.2}header p{margin:8px 0 0;font-size:1.1rem;color:#e1f0e7}main{padding:24px 22px 52px}h2{font-size:1.35rem;margin:0 0 8px}h3{font-size:1.12rem;margin:0}p{margin:0 0 12px}a{color:#205744;text-underline-offset:.18em}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input[type=search]{min-height:46px;border:1px solid #819b91;border-radius:8px;background:var(--white);padding:8px 13px}button:hover{background:#e4efe7}button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover{background:var(--forest)}:focus-visible{outline:3px solid #a3421e;outline-offset:3px}.controls{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.control-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}.control-grid label{display:grid;gap:5px;min-width:0;font-weight:650}.control-grid input,.control-grid select{width:100%;font-weight:400}.en{font-size:.85em;font-weight:400;color:var(--muted)}header .en{color:#e1f0e7}header .date-range{font-size:.95rem;margin-top:12px;color:#f4e6b9}.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:8px;margin:12px 0}.chip{text-align:left;line-height:1.3;padding:8px 11px;min-height:55px}.chip span{display:block}.chip[aria-pressed=true]{background:#e3efe6;border-color:#427662;box-shadow:inset 0 0 0 1px #427662}.chip[aria-pressed=false]{background:white}.chip .en{margin-top:3px}.buttons{display:flex;gap:8px;flex-wrap:wrap}.quick-actions{margin-top:12px;align-items:center}.share-link{display:grid;gap:5px;margin-top:8px}.share-link input{width:100%;min-height:44px;padding:8px;border:1px solid #819b91;border-radius:8px}.share-message:empty{display:none}.favorite-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.favorite-heading>div{min-width:0;overflow-wrap:anywhere}.favorite-star{flex:none;font-size:1.4rem;color:#70541b;min-width:44px;padding:3px 8px;line-height:1}.favorite-star[aria-pressed=true]{background:#f7e8b7;border-color:#ae8b3b}.saved-favorites{margin:16px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:white}.saved-favorites ul{list-style:none;padding:0;margin:0}.saved-favorites li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}.listing-languages{margin:10px 0 0;padding:0;border:0}.listing-languages legend{padding:0;font-size:.9rem;font-weight:650}.listing-languages .check-filter{padding-inline:0 12px}.check-filter{min-height:46px;display:inline-flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer}.check-filter input{width:20px;height:20px;margin:0;accent-color:var(--green)}.details-button{display:block;margin-top:5px;font-size:.9rem;color:#205744}.show-details{color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(560px,calc(100% - 28px));max-height:85vh;max-height:85dvh;overflow:auto;overflow-wrap:anywhere}.show-details::backdrop{background:#172c29a8}.show-details h2{margin:0 0 6px}.show-details-description{margin:14px 0;white-space:pre-line}.show-details .buttons{justify-content:space-between;align-items:center}body:has(.show-details[open]){overflow:hidden}.genre{display:inline-block;background:#e6efe8;color:#265145;border-radius:5px;padding:1px 6px;margin:4px 5px 0 0;font-size:.78rem}details.filters{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:650;padding:6px 0}.status{margin:15px 0 0;background:#e6efe8;border-radius:9px;padding:11px 13px}.status.warn{background:var(--warm)}.date-group{margin:20px 0 0}.date-group>h2{padding-bottom:6px}.list{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden}.row{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(150px,22%);gap:16px;align-items:center;padding:13px 15px}.row+.row{border-top:1px solid var(--line)}.time{font-weight:700;font-variant-numeric:tabular-nums}.end{display:block;color:var(--muted);font-size:.8rem;font-weight:400}.subtitle{display:block;margin-top:2px}.channel{font-weight:650}.channel .en{display:block}.live{display:inline-block;color:#69401e;background:#f8ebcb;border-radius:5px;padding:1px 5px;margin-top:3px;font-size:.78rem}.empty{margin-top:18px;padding:20px 14px;background:white;border:1px solid var(--line);border-radius:10px}.result-count{margin:16px 0 0;color:var(--muted)}#more{display:block;margin:14px auto 0}.sources,.update{margin-top:15px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}.coverage{list-style:none;padding:0;margin:8px 0}.coverage li{padding:7px 0;border-top:1px solid var(--line)}.coverage .en{display:block}.tech{padding:5px 0 12px}.tech code{overflow-wrap:anywhere}#message{white-space:pre-wrap;margin:10px 0 0}footer{padding-top:16px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:660px){.control-grid{grid-template-columns:1fr 1fr}.control-grid label:first-child{grid-column:1/-1}.row{grid-template-columns:85px minmax(0,1fr);gap:5px 11px}.channel{grid-column:2}.channel .en{display:inline;margin-left:5px}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-inline:13px}.controls{padding:14px}header{padding:22px 14px}header p{font-size:1rem}.row .channel a{display:inline-block;padding-block:6px}.row{padding-inline:11px}}
 </style>
 </head>
 <body>
@@ -22,7 +22,8 @@
 </div>
 <div class="buttons quick-actions">
 <label class="check-filter"><input type="checkbox" id="hide-news"><span>隱藏新聞 <span class="en" lang="en">Hide news</span></span></label>
-<button id="share-view" type="button">分享設定 <span class="en" lang="en">Share filters</span></button>
+<label class="check-filter"><input type="checkbox" id="favorites-only"><span>只顯示最愛 <span class="en" lang="en">Favorites only</span></span></label>
+<button id="share-view" type="button">分享節目表 <span class="en" lang="en">Share filters &amp; favorites</span></button>
 </div>
 <p class="en share-message" id="share-message" role="status"></p>
 <label class="share-link" id="share-link" hidden>設定連結 · View link<input id="view-url" type="url" readonly></label>
@@ -40,6 +41,7 @@
 <p id="status" class="status" role="status"></p>
 <p id="result-count" class="result-count" role="status"></p>
 <div id="results"></div>
+<section id="saved-favorites" class="saved-favorites" hidden></section>
 <button id="more" type="button" hidden>顯示更多節目 · Show more airings</button>
 <details class="sources"><summary>資料來源與涵蓋時間 <span class="en" lang="en">Sources and coverage</span></summary><ul class="coverage" id="coverage"></ul></details>
 <details class="update"><summary>更新節目表 <span class="en" lang="en">Refresh or export</span></summary>
@@ -103,6 +105,51 @@ function validate(data) {
 let data = validate(JSON.parse(get('schedule-data').textContent));
 let selected = new Set(data.channels.map(c => c.id));
 const viewStorageKey = 'mamas-tv-guide:view:1';
+const favoriteStorageKey = 'mamas-tv-guide:favorites:1';
+const episodePrefix = /^S\d+ E\d+:\s*/i;
+function readStorage(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+function writeStorage(key,value) {
+  try {
+    localStorage.setItem(key,JSON.stringify(value));
+  } catch {
+    // Browsers can restrict storage. Filters and sharing still work.
+  }
+}
+function favoriteEntry(program) {
+  return {
+    channel: program.channel,
+    zh: program.titleZh || '',
+    en: (program.titleEn || '').replace(episodePrefix,'')
+  };
+}
+function favoriteKeys(entry) {
+  return [entry.zh,entry.en].map(clean).filter(Boolean).map(title => JSON.stringify([entry.channel,title]));
+}
+let favorites = [];
+function mergeFavorites(entries) {
+  if (!Array.isArray(entries)) return;
+  for (const item of entries) {
+    if (!item || !isText(item.channel)) continue;
+    const entry = {channel:item.channel, zh:isText(item.zh) ? item.zh : '', en:isText(item.en) ? item.en : ''};
+    const keys = favoriteKeys(entry);
+    if (!keys.length) continue;
+    const matches = favorites.filter(saved => favoriteKeys(saved).some(key => keys.includes(key)));
+    if (matches.length) {
+      favorites = favorites.filter(saved => !matches.includes(saved));
+      favorites.push({...entry, zh:entry.zh || matches.find(saved => saved.zh)?.zh || '',
+        en:entry.en || matches.find(saved => saved.en)?.en || ''});
+    } else {
+      favorites.push(entry);
+    }
+  }
+}
+mergeFavorites(readStorage(favoriteStorageKey));
 function currentView() {
   return {
     query: get('search').value,
@@ -110,23 +157,13 @@ function currentView() {
     zone: get('zone').value,
     channels: selected.size === data.channels.length ? null : [...selected],
     hideNews: get('hide-news').checked,
+    favoritesOnly: get('favorites-only').checked,
     chinese: get('show-chinese').checked,
     english: get('show-english').checked
   };
 }
 function saveView() {
-  try {
-    localStorage.setItem(viewStorageKey,JSON.stringify(currentView()));
-  } catch {
-    // Browsers can restrict storage. The guide and share links still work.
-  }
-}
-function loadView() {
-  try {
-    return JSON.parse(localStorage.getItem(viewStorageKey));
-  } catch {
-    return null;
-  }
+  writeStorage(viewStorageKey,currentView());
 }
 function sharedView() {
   if (!location.hash.startsWith('#view=')) return null;
@@ -143,6 +180,7 @@ function applyView(view) {
     get('search').value = typeof view.query === 'string' ? view.query : '';
     if ([...get('zone').options].some(option => option.value === view.zone)) get('zone').value = view.zone;
     get('hide-news').checked = view.hideNews === true;
+    get('favorites-only').checked = view.favoritesOnly === true;
     get('show-chinese').checked = view.chinese !== false;
     get('show-english').checked = view.english !== false || !get('show-chinese').checked;
     const channels = data.channels.map(c => c.id);
@@ -160,6 +198,8 @@ function applyView(view) {
 function applySharedView() {
   const view = sharedView();
   if (!view) return false;
+  mergeFavorites(view.favorites);
+  writeStorage(favoriteStorageKey,favorites);
   applyView(view);
   try {
     history.replaceState(null,'',location.pathname + location.search);
@@ -170,7 +210,7 @@ function applySharedView() {
 }
 async function shareView() {
   const url = new URL(location.href);
-  url.hash = 'view=' + encodeURIComponent(JSON.stringify(currentView()));
+  url.hash = 'view=' + encodeURIComponent(JSON.stringify({...currentView(),favorites}));
   const message = get('share-message');
   const link = get('share-link');
   message.textContent = '';
@@ -229,7 +269,7 @@ const knownGenres = [
 const genreByTitle = new Map(knownGenres.flatMap(([genre,titles]) => titles.map(title => [clean(title),genre])));
 const newsLabel = knownGenres[0][0];
 function programGenre(program) {
-  const english = (program.titleEn || '').replace(/^S\d+ E\d+:\s*/i,'');
+  const english = (program.titleEn || '').replace(episodePrefix,'');
   const chinese = program.titleZh || '';
   const known = genreByTitle.get(clean(chinese)) || genreByTitle.get(clean(english));
   if (known) return known;
@@ -241,7 +281,7 @@ function programIndex() {
     const channel = byID.get(p.channel);
     const names = [p.titleEn,p.titleZh,p.pinyin,channel.en,channel.zh,channel.pinyin,
       ...(p.aliases || []),...(channel.aliases || [])].filter(Boolean).map(clean);
-    return {...p, station:channel, genre:programGenre(p), startMs:Date.parse(p.start), endMs:p.end ? Date.parse(p.end) : null,
+    return {...p, station:channel, favoriteKeys:favoriteKeys(favoriteEntry(p)), genre:programGenre(p), startMs:Date.parse(p.start), endMs:p.end ? Date.parse(p.end) : null,
       searchable:names.join(' '), compact:names.map(name => name.replace(/\s+/g,'')).join(' ')};
   }).sort((a,b) => a.startMs-b.startMs || a.station.en.localeCompare(b.station.en));
 }
@@ -363,7 +403,59 @@ function showDetails(p) {
   get('details-close').textContent = listingText('關閉','Close');
   get('show-details').showModal();
 }
-function showRow(p, now) {
+function favoriteButton(active) {
+  const button = make('button','favorite-star',active ? '★' : '☆');
+  const label = active ? listingText('從最愛移除','Remove from favorites') : listingText('加入最愛','Add to favorites');
+  button.type = 'button';
+  button.setAttribute('aria-pressed',String(active));
+  button.setAttribute('aria-label',label);
+  button.title = label;
+  return button;
+}
+function toggleFavorite(p, active, match) {
+  if (active) {
+    const keys = new Set(p.favoriteKeys);
+    favorites = favorites.filter(entry => !favoriteKeys(entry).some(key => keys.has(key)));
+  } else {
+    const entries = [favoriteEntry(p)];
+    for (const candidate of programs) {
+      if (candidate.favoriteKeys.some(key => p.favoriteKeys.includes(key))) entries.push(favoriteEntry(candidate));
+    }
+    mergeFavorites(entries);
+  }
+  writeStorage(favoriteStorageKey,favorites);
+  renderResults();
+  const star = [...get('results').querySelectorAll('.favorite-star')].find(button => button.dataset.airing === match);
+  (star || get('favorites-only')).focus({preventScroll:true});
+}
+function renderSavedFavorites(upcoming, enabled) {
+  const box = get('saved-favorites');
+  box.replaceChildren();
+  box.hidden = true;
+  if (!enabled || !favorites.length) return;
+  const airingKeys = new Set(upcoming.flatMap(p => p.favoriteKeys));
+  const missing = favorites.filter(entry => !favoriteKeys(entry).some(key => airingKeys.has(key)));
+  box.hidden = !missing.length;
+  if (!missing.length) return;
+  box.append(make('h2','',listingText('目前無播出時間的最愛節目','Favorites with no upcoming airtimes')));
+  const list = make('ul');
+  for (const entry of missing) {
+    const row = make('li');
+    const names = make('div');
+    appendListingNames(names,'span',entry.zh,entry.en);
+    const button = favoriteButton(true);
+    button.addEventListener('click', () => {
+      favorites = favorites.filter(saved => saved !== entry);
+      writeStorage(favoriteStorageKey,favorites);
+      renderResults();
+      get('favorites-only').focus({preventScroll:true});
+    });
+    row.append(names,button);
+    list.append(row);
+  }
+  box.append(list);
+}
+function showRow(p, now, saved) {
   const row = make('article','row');
   const startsEarlier = keyFor(p.startMs) !== keyFor(Math.max(now,p.startMs));
   const dayFormat = get('show-english').checked ? formatters.dayEn : formatters.day;
@@ -374,7 +466,15 @@ function showRow(p, now) {
   }
   if (p.startMs <= now && p.endMs > now) time.append(make('span','live',listingText('正在播出','On now')));
   const names = make('div');
-  appendListingNames(names,'h3',p.titleZh,p.titleEn);
+  const heading = make('div','favorite-heading');
+  const titles = make('div');
+  appendListingNames(titles,'h3',p.titleZh,p.titleEn);
+  const active = p.favoriteKeys.some(key => saved.has(key));
+  const star = favoriteButton(active);
+  star.dataset.airing = p.channel + '|' + p.start;
+  star.addEventListener('click', () => toggleFavorite(p,active,star.dataset.airing));
+  heading.append(titles,star);
+  names.append(heading);
   if (p.genre) names.append(make('span','genre',listingText(...p.genre.split(' · '))));
   if (p.reference) names.append(make('span','live',listingText('參考','Reference')));
   if (p.descriptionEn || p.descriptionZh) {
@@ -423,7 +523,10 @@ function renderResults() {
   const day = get('day').value;
   const upcoming = programs.filter(p => stillOn(p,now));
   const hideNews = get('hide-news').checked;
+  const favoritesOnly = get('favorites-only').checked;
+  const saved = new Set(favorites.flatMap(favoriteKeys));
   const rows = upcoming.filter(p => selected.has(p.channel) && (!hideNews || p.genre !== newsLabel) &&
+    (!favoritesOnly || p.favoriteKeys.some(key => saved.has(key))) &&
     (day === 'all' || keyFor(Math.max(now,p.startMs)) === day) && (words.every(word => p.searchable.includes(word)) || p.compact.includes(words.join(''))));
   const stationCount = new Set(upcoming.map(p => p.channel)).size;
   get('channel-count').textContent = selected.size + ' / ' + data.channels.length;
@@ -454,8 +557,9 @@ function renderResults() {
       output.append(group);
       previous = key;
     }
-    list.append(showRow(p,now));
+    list.append(showRow(p,now,saved));
   }
+  renderSavedFavorites(upcoming,favoritesOnly);
   renderCoverage(now);
 }
 function download(content,name,type) {
@@ -475,6 +579,7 @@ get('all').addEventListener('click', () => setChannels(data.channels.map(c => c.
 get('none').addEventListener('click', () => setChannels([]));
 get('day').addEventListener('change', resetResults);
 get('hide-news').addEventListener('change', resetResults);
+get('favorites-only').addEventListener('change', resetResults);
 for (const id of ['show-chinese','show-english']) {
   get(id).addEventListener('change', () => {
     if (!get('show-chinese').checked && !get('show-english').checked) {
@@ -487,6 +592,12 @@ for (const id of ['show-chinese','show-english']) {
 }
 get('share-view').addEventListener('click', shareView);
 window.addEventListener('hashchange', applySharedView);
+window.addEventListener('storage', event => {
+  if (event.key !== favoriteStorageKey && event.key !== null) return;
+  favorites = [];
+  mergeFavorites(readStorage(favoriteStorageKey));
+  renderResults();
+});
 get('search').addEventListener('input', resetResults);
 get('more').addEventListener('click', () => {rowLimit += pageSize; renderResults();});
 get('zone').addEventListener('change', () => {
@@ -517,19 +628,20 @@ get('export').addEventListener('click', () => download(payload(),'taiwan-tv-sche
 get('save').addEventListener('click', () => {
   const copy = document.documentElement.cloneNode(true);
   copy.querySelector('#schedule-data').textContent = '\n' + payload() + '\n';
-  for (const id of ['results','channels','coverage','status','result-count','message','channel-count','day','date-range','details-title','details-airtime','details-description','share-message']) {
+  for (const id of ['results','channels','coverage','status','result-count','message','channel-count','day','date-range','details-title','details-airtime','details-description','share-message','saved-favorites']) {
     copy.querySelector('#' + id).replaceChildren();
   }
   copy.querySelector('#search').removeAttribute('value');
   copy.querySelector('#more').hidden = true;
   copy.querySelector('#share-link').hidden = true;
+  copy.querySelector('#saved-favorites').hidden = true;
   copy.querySelector('#view-url').removeAttribute('value');
   copy.querySelector('#show-details').removeAttribute('open');
   copy.querySelector('#details-source').removeAttribute('href');
   download('<!doctype html>\n' + copy.outerHTML,'taiwan-tv-guide.html','text/html;charset=utf-8');
 });
 get('channel-filters').open = !matchMedia('(max-width:660px)').matches;
-if (!applySharedView()) applyView(loadView());
+if (!applySharedView()) applyView(readStorage(viewStorageKey));
 setInterval(() => {
   const previous = get('day').value;
   renderDates(Date.now());
