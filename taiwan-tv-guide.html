@@ -23,6 +23,7 @@
 <div class="buttons quick-actions">
 <label class="check-filter"><input type="checkbox" id="hide-news"><span>隱藏新聞 <span class="en" lang="en">Hide news</span></span></label>
 <label class="check-filter"><input type="checkbox" id="favorites-only"><span>只顯示最愛 <span class="en" lang="en">Favorites only</span></span></label>
+<button id="reset-view" type="button">重設篩選 <span class="en" lang="en">Reset filters</span></button>
 <button id="share-view" type="button">分享節目表 <span class="en" lang="en">Share filters &amp; favorites</span></button>
 </div>
 <p class="en share-message" id="share-message" role="status"></p>
@@ -590,6 +591,12 @@ for (const id of ['show-chinese','show-english']) {
     saveView();
   });
 }
+get('reset-view').addEventListener('click', () => {
+  const defaultZone = [...get('zone').options].find(option => option.defaultSelected);
+  applyView({zone:defaultZone.value});
+  get('share-link').hidden = true;
+  get('share-message').textContent = '';
+});
 get('share-view').addEventListener('click', shareView);
 window.addEventListener('hashchange', applySharedView);
 window.addEventListener('storage', event => {
