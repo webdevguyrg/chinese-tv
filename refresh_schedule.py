@@ -6,6 +6,7 @@ from functools import partial
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 import argparse
@@ -14,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from tempfile import NamedTemporaryFile
 
 GUIDE = Path(__file__).with_name("taiwan-tv-guide.html")
@@ -82,8 +84,18 @@ CHANNEL_ALIASES = {
 
 
 def site(url, user_agent="Mozilla/5.0"):
-    with urlopen(Request(url, headers={"User-Agent": user_agent}), timeout=15) as response:
-        return response.read().decode("utf-8")
+    request = Request(url, headers={"User-Agent": user_agent})
+    for attempt in range(2):
+        try:
+            with urlopen(request, timeout=15) as response:
+                return response.read().decode("utf-8")
+        except HTTPError as error:
+            if attempt or error.code not in (408, 429, 500, 502, 503, 504):
+                raise
+        except (URLError, TimeoutError):
+            if attempt:
+                raise
+        time.sleep(1)
 
 
 def utc(value):

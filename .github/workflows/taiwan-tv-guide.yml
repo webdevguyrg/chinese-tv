@@ -1,0 +1,96 @@
+name: Refresh and publish Taiwan TV Guide
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - taiwan-tv-guide.html
+      - refresh_schedule.py
+      - .github/workflows/taiwan-tv-guide.yml
+
+concurrency:
+  group: taiwan-tv-guide-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Install pinyin support
+        if: github.event_name != 'push'
+        run: sudo apt-get update && sudo apt-get install -y icu-devtools
+      - name: Refresh schedule
+        if: github.event_name != 'push'
+        run: |
+          python3 refresh_schedule.py --output "$RUNNER_TEMP/refreshed-guide.html"
+          python3 - "$RUNNER_TEMP/refreshed-guide.html" <<'PY'
+          import json
+          import re
+          import sys
+          from collections import Counter
+          from pathlib import Path
+
+          def read_schedule(path):
+              html = path.read_text(encoding='utf-8')
+              return json.loads(re.search(r'<script id="schedule-data" type="application/json">(.*?)</script>', html, re.S)[1])
+
+          baseline = read_schedule(Path('taiwan-tv-guide.html'))
+          proposed = read_schedule(Path(sys.argv[1]))
+          stamp = proposed['updatedAt']
+          if stamp <= baseline['updatedAt']:
+              raise SystemExit('The refresh timestamp did not advance.')
+          current = [r for r in proposed['programs'] if r['end'] > stamp and r['retrievedAt'] == stamp]
+          channels = Counter(r['channel'] for r in current)
+          if not any(r['channel'] == 'formosa' and not r.get('reference') for r in current):
+              raise SystemExit('No fresh first-party Formosa TV airings. The previous guide is still live.')
+          if not any('ettvamerica.com' in r['source'] for r in current):
+              raise SystemExit('No fresh ETTV America airings. The previous guide is still live.')
+          before = Counter(r['channel'] for r in baseline['programs'] if r['end'] > stamp)
+          missing = sorted(before.keys() - channels.keys())
+          if missing:
+              raise SystemExit('Previously covered channels missing from refresh: ' + ', '.join(missing))
+          rows = proposed['programs']
+          if len({(r['channel'], r['start']) for r in rows}) != len(rows):
+              raise SystemExit('The refresh produced duplicate airings.')
+          print(f'Verified {len(current)} fresh airings across {len(channels)} channels.')
+          PY
+          cp "$RUNNER_TEMP/refreshed-guide.html" taiwan-tv-guide.html
+      - name: Commit and push schedule
+        if: github.event_name != 'push'
+        run: |
+          git diff --check
+          git add -- taiwan-tv-guide.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh Taiwan TV schedule"
+          git push origin HEAD:main
+      - name: Package site
+        run: |
+          mkdir "$RUNNER_TEMP/guide-site"
+          cp index.html taiwan-tv-guide.html "$RUNNER_TEMP/guide-site/"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/guide-site
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
