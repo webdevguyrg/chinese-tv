@@ -312,23 +312,89 @@ def safely(label, function, *args):
         return []
 
 
+def same_station_merge(current, stored):
+    """Keep saved airings outside the windows replaced by fresh source data."""
+    return current + [
+        old for old in stored
+        if not any(row["start"] < old["end"] and row["end"] > old["start"] for row in current)
+    ]
+
+
+def extend_ettv(pool, local, stamp, old_rows, max_days):
+    midnight = local.replace(hour=0, minute=0, second=0, microsecond=0)
+    hour = local.hour // 3 * 3
+    edge = midnight + timedelta(hours=hour)
+    channels = set(ETTV_ROWS.values())
+    cached = {
+        channel: [r for r in old_rows if r["channel"] == channel and r["source"] == ETTV and r["end"] > stamp]
+        for channel in channels
+    }
+    seen = {}
+
+    def probe(day):
+        if day not in seen:
+            window = midnight + timedelta(days=day, hours=12)
+            seen[day] = safely(f"ETTV probe {window:%m/%d}", ettv_window, window, stamp)
+        return {r["channel"] for r in seen[day]}
+
+    windows = {edge}
+    for channel in sorted(channels):
+        saved = cached[channel]
+        saved_through = max((datetime.fromisoformat(r["end"]).astimezone(PACIFIC) for r in saved), default=edge)
+        lower = min(max_days - 1, max(0, (saved_through.date() - midnight.date()).days - 1))
+        # Probe the next missing dates first. Step outward, then locate the boundary.
+        upper = min(max_days, lower + 2)
+        stride = 2
+        while upper < max_days and channel in probe(upper):
+            lower = upper
+            stride *= 2
+            upper = min(max_days, upper + stride)
+        while upper - lower > 1:
+            mid = (lower + upper) // 2
+            if channel in probe(mid):
+                lower = mid
+            else:
+                upper = mid
+        # Also check the morning of the first day with no midday grid.
+        until = midnight + timedelta(days=min(max_days, lower + 2), hours=3)
+        boundaries = [(edge, datetime.fromisoformat(saved[0]["start"]).astimezone(PACIFIC))] if saved else []
+        boundaries.extend(
+            (datetime.fromisoformat(a["end"]).astimezone(PACIFIC),
+             datetime.fromisoformat(b["start"]).astimezone(PACIFIC))
+            for a, b in zip(saved, saved[1:]) if a["end"] < b["start"]
+        )
+        boundaries.append((saved_through, until))
+        for start, end in boundaries:
+            scan = max(edge, start.replace(hour=start.hour // 3 * 3, minute=0, second=0, microsecond=0))
+            while scan < end:
+                windows.add(scan)
+                scan += timedelta(hours=3)
+    # The day probes supply the noon windows without a second request.
+    for day in seen:
+        windows.discard(midnight + timedelta(days=day, hours=12))
+    tasks = [pool.submit(safely, f"ETTV {w:%m/%d %H:%M}", ettv_window, w, stamp) for w in sorted(windows)]
+    rows = [row for task in tasks for row in task.result()] + [row for batch in seen.values() for row in batch]
+    result = []
+    for channel, saved in cached.items():
+        fresh = list({(r["start"], r["end"]): r for r in rows if r["channel"] == channel and r["end"] > stamp}.values())
+        result.extend(same_station_merge(fresh, saved))
+    return result
+
+
 def refresh(html, days):
     old = json.loads(re.search(r'<script id="schedule-data" type="application/json">(.*?)</script>', html, re.S)[1])
     stamp = utc(datetime.now(timezone.utc))
     local = datetime.now(PACIFIC)
-    midnight = local.replace(hour=0, minute=0, second=0, microsecond=0)
-    windows = [midnight + timedelta(hours=h) for h in range((local.hour // 3) * 3, days * 24, 3)]
     with ThreadPoolExecutor(max_workers=6) as pool:
         sling_tasks = [pool.submit(safely, c[0], fetch_sling, c, stamp) for c in CHANNELS]
-        ettv_tasks = [pool.submit(safely, f"ETTV {w:%m/%d %H:%M}", ettv_window, w, stamp) for w in windows]
+        ettv_rows = extend_ettv(pool, local, stamp, old["programs"], days)
         sling_sets = [t.result() for t in sling_tasks]
-        ettv_rows = [r for task in ettv_tasks for r in task.result()]
         reference_tasks = [
             pool.submit(safely, c[0] + " reference", forecast, c, sling, stamp)
             for c, sling in zip(CHANNELS, sling_sets, strict=True)
         ]
         reference_sets = [t.result() for t in reference_tasks]
-    if not any(sling_sets) and not ettv_rows:
+    if not any(sling_sets) and not any(r["retrievedAt"] == stamp for r in ettv_rows):
         raise SystemExit("No public schedule data retrieved. The HTML file was left unchanged.")
 
     channels, programs, notes = [], [], {}
@@ -360,17 +426,22 @@ def refresh(html, days):
             r for r in sling if not any(e["start"] < r["end"] and e["end"] > r["start"] for e in et.values())
         ] + reference
         fresh = [r for r in fresh if r["end"] > stamp]
+        verified = bool(fresh)
+        stored = [
+            r for r in old["programs"]
+            if r["channel"] == ident and r["end"] > stamp and r["source"] != ETTV
+        ]
+        fresh = same_station_merge(fresh, stored)
         if et:
             note = ("東森美洲電視公布的 Sling 節目表。", "ETTV America’s schedule for Sling. English where matched.")
-        elif reference:
+        elif reference or (verified and any(r.get("reference") for r in stored) and ident != "tvbs"):
             note = ("Sling 與第三方節目表。第三方場次已標記。", "Sling and a matched independent listing. Reference airings are labeled.")
-        elif fresh and ident == "tvbs":
+        elif verified and ident == "tvbs":
             note = ("Sling 公開資料標示為 Freestream，付費頻道節目未核對。",
                     "Sling’s public Freestream schedule. The paid feed was not independently verified.")
-        elif fresh:
+        elif verified:
             note = ("Sling 公開節目表可能有空白時段。", "Sling’s public schedule is partial and may omit time slots.")
         else:
-            fresh = [r for r in old["programs"] if r["channel"] == ident and r.get("end", r["start"]) > stamp]
             note = (
                 ("本次未取得新資料，顯示上次的節目表。", "Refresh failed for this channel. Showing the previous snapshot.")
                 if fresh else ("尚無可核實的公開節目表。", "No current public Sling airings could be verified.")
@@ -390,7 +461,8 @@ def refresh(html, days):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--days", type=int, choices=range(1, 8), default=7, help="ETTV forecast days including today")
+    parser.add_argument("--days", type=int, choices=range(1, 91), default=90, metavar="1..90",
+                        help="maximum number of days to probe for ETTV's published horizon")
     parser.add_argument("--output", type=Path, default=GUIDE, help="Write a separate refreshed HTML file")
     args = parser.parse_args()
     html = GUIDE.read_text(encoding="utf-8")

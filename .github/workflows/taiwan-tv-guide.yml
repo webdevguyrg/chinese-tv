@@ -2,7 +2,7 @@ name: Refresh and publish Taiwan TV Guide
 
 on:
   schedule:
-    - cron: '23 6 * * *'
+    - cron: '23 8 * * *'
       timezone: America/New_York
   workflow_dispatch:
   push:
@@ -23,15 +23,42 @@ jobs:
     timeout-minutes: 12
     permissions:
       contents: write
+    outputs:
+      publish: ${{ steps.mode.outputs.publish }}
     steps:
       - uses: actions/checkout@v6
         with:
           ref: main
+      - name: Check whether today’s refresh already ran
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          eastern = ZoneInfo('America/New_York')
+          today = datetime.now(eastern).date()
+          html = Path('taiwan-tv-guide.html').read_text(encoding='utf-8')
+          data = json.loads(re.search(r'<script id="schedule-data" type="application/json">(.*?)</script>', html, re.S)[1])
+          same_day = datetime.fromisoformat(data['updatedAt']).astimezone(eastern).date() == today
+          event = os.environ['EVENT']
+          publish = event != 'schedule' or not same_day
+          refresh = publish and event != 'push'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'publish={str(publish).lower()}', file=output)
+              print(f'refresh={str(refresh).lower()}', file=output)
+          PY
       - name: Install pinyin support
-        if: github.event_name != 'push'
-        run: sudo apt-get update && sudo apt-get install -y icu-devtools
+        if: steps.mode.outputs.refresh == 'true'
+        run: command -v uconv > /dev/null || (sudo apt-get update && sudo apt-get install -y icu-devtools)
       - name: Refresh schedule
-        if: github.event_name != 'push'
+        if: steps.mode.outputs.refresh == 'true'
         run: |
           python3 refresh_schedule.py --output "$RUNNER_TEMP/refreshed-guide.html"
           python3 - "$RUNNER_TEMP/refreshed-guide.html" <<'PY'
@@ -67,22 +94,25 @@ jobs:
           PY
           cp "$RUNNER_TEMP/refreshed-guide.html" taiwan-tv-guide.html
       - name: Commit and push schedule
-        if: github.event_name != 'push'
+        if: steps.mode.outputs.refresh == 'true'
         run: |
           git diff --check
           git add -- taiwan-tv-guide.html
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh Taiwan TV schedule"
           git push origin HEAD:main
       - name: Package site
+        if: steps.mode.outputs.publish == 'true'
         run: |
           mkdir "$RUNNER_TEMP/guide-site"
           cp index.html taiwan-tv-guide.html "$RUNNER_TEMP/guide-site/"
       - uses: actions/upload-pages-artifact@v4
+        if: steps.mode.outputs.publish == 'true'
         with:
           path: ${{ runner.temp }}/guide-site
 
   deploy:
     needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
