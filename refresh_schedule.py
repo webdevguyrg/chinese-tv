@@ -70,6 +70,17 @@ KNOWN_TITLES = {
     ("tvbs", "All About Health 2.0"): ("健康2.0", "https://health.tvbs.com.tw/"),
     ("seti", "Stylish Man: The Chef"): ("型男大主廚", "https://www.settv.com.tw/program/stylish_man-the_chef"),
 }
+SERIES_SUMMARIES = {
+    ("formosa", "Billionaire Story"): (
+        "自幼由市場牛肉麵攤老闆收養的紫萍，以及努力改變命運的慧婷，在截然不同的處境中各自打拼。",
+        "Zi-Ping grows up with her adoptive family in a noodle market, while Hui-Ting works to change her fortunes.",
+        "https://pavilion.taicca.tw/portfolio-item/billionaire-story/",
+    ),
+}
+# Generic third-party titles can carry synopses for an unrelated show.
+AMBIGUOUS_REFERENCE_TITLES = {
+    "englishnews", "aculinaryjourney", "letsdate", "ctsnews", "tobeannounced", "cartoons", "nightnews",
+}
 # Correct individually verified titles when the broadcaster's HTML loses a glyph.
 ETTV_CORRECTIONS = {"朝雪?": "朝雪錄", "你是我的城池營?": "你是我的城池營壘"}
 CHANNEL_ALIASES = {
@@ -130,7 +141,8 @@ class ListingPage(HTMLParser):
         if tag == "script" and attrs.get("type") == "application/ld+json":
             self.reading = True
         if attrs.get("data-program-title") and attrs.get("data-program-time"):
-            self.cards.append((attrs["data-program-title"], attrs["data-program-time"]))
+            self.cards.append((attrs["data-program-title"], attrs["data-program-time"],
+                               attrs.get("data-program-description")))
 
     def handle_endtag(self, tag):
         if tag == "script":
@@ -141,21 +153,25 @@ class ListingPage(HTMLParser):
             self.events.extend(broadcast_events(json.loads(data)))
 
 
-def airing(channel, start, end, name, source, retrieved, chinese=False):
+def airing(channel, start, end, name, source, retrieved, chinese=False, description=None):
     start, end = utc(start), utc(end)
     if start >= end or not name.strip():
         raise ValueError("Invalid published airing")
-    return {
+    row = {
         "channel": channel,
         "start": start, "end": end,
         "titleZh" if chinese else "titleEn": name.strip(),
         "source": source, "retrievedAt": retrieved,
     }
+    if isinstance(description, str) and description.strip():
+        row["descriptionEn"] = description.strip()
+    return row
 
 
 def events(page, channel, source, stamp):
     return [
-        airing(channel, e["startDate"], e["endDate"], e["name"], source, stamp)
+        airing(channel, e["startDate"], e["endDate"], e["name"], source, stamp,
+               description=(e.get("broadcastOfEvent") or {}).get("description") or e.get("description"))
         for e in page.events
     ]
 
@@ -200,7 +216,7 @@ def forecast_cards(page, anchor, zone):
     # The source gives local dates without years. Choose the occurrence nearest its UTC anchor.
     card_time = re.compile(r"\w{3}, (\w{3} \d{1,2}) (\d{1,2}:\d{2} [AP]M) - (\d{1,2}:\d{2} [AP]M)")
     local_anchor = datetime.fromisoformat(anchor).astimezone(zone)
-    for title, label in page.cards:
+    for title, label, description in page.cards:
         match = card_time.fullmatch(label.strip())
         if not match:
             continue
@@ -213,7 +229,7 @@ def forecast_cards(page, anchor, zone):
         start = min(candidates, key=lambda candidate: abs(candidate - local_anchor))
         last_time = datetime.strptime(last_text, "%I:%M %p").time()
         last_date = start.date() + timedelta(days=(last_time <= start.time()))
-        yield title, start, datetime.combine(last_date, last_time, zone)
+        yield title, start, datetime.combine(last_date, last_time, zone), description
 
 
 def normalized(title):
@@ -245,8 +261,8 @@ def forecast(channel, sling, stamp):
     for name in zone_names:
         candidates = {
             row["start"]: row
-            for title, start, end in forecast_cards(page, indexed[0]["start"], ZoneInfo(name))
-            for row in [airing(ident, start, end, title, url, stamp)]
+            for title, start, end, description in forecast_cards(page, indexed[0]["start"], ZoneInfo(name))
+            for row in [airing(ident, start, end, title, url, stamp, description=description)]
         }
         checked = [r for r in indexed if r["start"] in candidates]
         if len(checked) >= 10 and all(
@@ -262,6 +278,16 @@ def forecast(channel, sling, stamp):
         cards = {key: row for key, row in cards.items()
                  if datetime.fromisoformat(row["start"]).astimezone(zone).utcoffset() == offset
                  and datetime.fromisoformat(row["end"]).astimezone(zone).utcoffset() == offset}
+    for row in [*cards.values(), *by_start.values()]:
+        if normalized(row["titleEn"]) in AMBIGUOUS_REFERENCE_TITLES:
+            row.pop("descriptionEn", None)
+    for key, indexed_row in by_start.items():
+        if key in cards and cards[key].get("descriptionEn") and not indexed_row.get("descriptionEn"):
+            indexed_row["descriptionEn"] = cards[key]["descriptionEn"]
+    for official, reference in agreement:
+        if reference.get("descriptionEn") and not official.get("descriptionEn"):
+            official["descriptionEn"] = reference["descriptionEn"]
+            official["descriptionSource"] = url
     combined = {**cards, **by_start}
     return [
         {**r, "reference": True}
@@ -293,6 +319,10 @@ def add_title_search(channels, rows, previous):
         official = KNOWN_TITLES.get((p["channel"], name))
         if official and "titleZh" not in p:
             p["titleZh"], p["titleSource"] = official
+        summary = SERIES_SUMMARIES.get((p["channel"], name))
+        if summary and not p.get("descriptionEn") and not p.get("descriptionZh"):
+            p["descriptionZh"], p["descriptionEn"], p["descriptionSource"] = summary
+            p["descriptionScope"] = "series"
         # Keep previously verified aliases supplied by the user or an earlier source check.
         old_aliases = previous.get((p["channel"], name), [])
         if old_aliases:
