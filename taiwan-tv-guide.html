@@ -21,7 +21,6 @@
 </select></label>
 </div>
 <div class="buttons quick-actions">
-<button id="formosa" type="button">民視 <span class="en">Formosa only</span></button>
 <label class="check-filter"><input type="checkbox" id="hide-news"><span>隱藏新聞 <span class="en" lang="en">Hide news</span></span></label>
 <button id="share-view" type="button">分享設定 <span class="en" lang="en">Share filters</span></button>
 </div>
@@ -474,7 +473,6 @@ function payload() {
 }
 get('all').addEventListener('click', () => setChannels(data.channels.map(c => c.id)));
 get('none').addEventListener('click', () => setChannels([]));
-get('formosa').addEventListener('click', () => setChannels(data.channels.filter(c => c.id === 'formosa').map(c => c.id)));
 get('day').addEventListener('change', resetResults);
 get('hide-news').addEventListener('change', resetResults);
 for (const id of ['show-chinese','show-english']) {
